@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Couples Cards ❤️</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg: #0d0d12;
+    --card-bg: #1a1a24;
+    --soft-grad: linear-gradient(135deg,#ff9a9e,#fecfef,#ff6b9d);
+    --fire-grad: linear-gradient(135deg,#ff4e50,#f9d423,#ff7e00);
+    --hard-grad: linear-gradient(135deg,#8e2de2,#4a00e0,#c4005e);
+    --text: #f5f5f7;
+    --muted: #9a9aa8;
+    --accent: #ff4d6d;
+  }
+  body {
+    font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at 20% 10%, rgba(255,77,109,.15), transparent 40%),
+                      radial-gradient(circle at 80% 90%, rgba(142,45,226,.15), transparent 40%);
+  }
+  .app { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; display:flex; flex-direction:column; }
+
+  /* Header */
+  .header { text-align:center; padding: 12px 0 20px; }
+  .header h1 { font-size: 26px; background: linear-gradient(90deg,#ff6b9d,#ff4e50,#8e2de2); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:800; }
+  .header p { color: var(--muted); font-size: 13px; margin-top:4px; }
+
+  /* Buttons */
+  .btn {
+    border:none; border-radius: 14px; padding: 14px 20px; font-size: 16px; font-weight:700;
+    cursor:pointer; transition: transform .15s, opacity .2s; color:#fff; width:100%;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: linear-gradient(135deg,#ff4d6d,#c4005e); box-shadow: 0 6px 20px rgba(255,77,109,.35); }
+  .btn-secondary { background: #2a2a38; color:#f5f5f7; }
+  .btn-danger { background: linear-gradient(135deg,#e53935,#b71c1c); }
+  .btn-ghost { background: transparent; border:1px solid #333; color:#ccc; }
+  .btn-sm { padding: 9px 14px; font-size: 13px; width:auto; border-radius:10px; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  /* Menu */
+  .menu { display:flex; flex-direction:column; gap:12px; margin-top: 10px; }
+  .menu .btn { padding: 18px; font-size:17px; }
+
+  /* Screens */
+  .screen { display:none; flex:1; flex-direction:column; }
+  .screen.active { display:flex; animation: fadeIn .3s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+
+  /* Tabs */
+  .tabs { display:flex; gap:8px; margin-bottom:16px; background:#15151d; padding:6px; border-radius:14px; }
+  .tab { flex:1; padding:10px; border:none; background:transparent; color:var(--muted); font-weight:700; border-radius:10px; cursor:pointer; font-family:inherit; font-size:14px; }
+  .tab.active { background:#2a2a38; color:#fff; }
+
+  /* Form */
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  .field input, .field textarea, .field select {
+    width:100%; padding:13px; border-radius:12px; border:1px solid #2a2a38; background:#15151d;
+    color:#f5f5f7; font-size:15px; font-family:inherit; outline:none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+  .field textarea { resize:vertical; min-height:80px; }
+
+  /* Card list */
+  .card-item {
+    background:#15151d; border:1px solid #26262f; border-radius:14px; padding:14px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  }
+  .card-item .txt { flex:1; font-size:14px; line-height:1.5; }
+  .card-item .meta { font-size:11px; color:var(--muted); margin-top:6px; }
+  .card-item .actions { display:flex; flex-direction:column; gap:6px; }
+  .icon-btn { background:#2a2a38; border:none; border-radius:8px; width:34px; height:34px; cursor:pointer; color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .icon-btn.del { background:#3a1a1a; color:#ff6b6b; }
+
+  /* Counters */
+  .counters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .counter { background:#15151d; border:1px solid #26262f; border-radius:14px; padding:12px; text-align:center; }
+  .counter .num { font-size:24px; font-weight:800; color:var(--accent); }
+  .counter .lbl { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* Playing card */
+  .card-stage { flex:1; display:flex; align-items:center; justify-content:center; perspective:1200px; padding:10px 0; }
+  .play-card {
+    width:100%; max-width:420px; min-height: 380px; border-radius: 26px; padding: 28px 22px;
+    display:flex; flex-direction:column; justify-content:space-between; position:relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: cardIn .45s cubic-bezier(.2,.8,.3,1.2);
+  }
+  @keyframes cardIn {
+    0% { opacity:0; transform: rotateY(90deg) scale(.8); }
+    100% { opacity:1; transform: rotateY(0) scale(1); }
+  }
+  .play-card.soft { background: var(--soft-grad); color:#4a0024; }
+  .play-card.fire { background: var(--fire-grad); color:#3a0500; }
+  .play-card.hard { background: var(--hard-grad); color:#fff; }
+
+  .card-top { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:13px; opacity:.9; }
+  .card-badge { background: rgba(0,0,0,.18); padding:6px 12px; border-radius:20px; font-size:12px; }
+  .card-text { text-align:center; font-size: 26px; font-weight:800; line-height:1.4; padding: 20px 8px; flex:1; display:flex; align-items:center; justify-content:center; }
+  .card-player { text-align:center; font-size:15px; font-weight:700; opacity:.85; }
+
+  /* Timer */
+  .timer-box { margin-top:14px; background:#15151d; border-radius:16px; padding:14px; border:1px solid #26262f; }
+  .timer-display { text-align:center; font-size:38px; font-weight:800; letter-spacing:2px; color:var(--accent); font-variant-numeric: tabular-nums; }
+  .timer-display.warn { color:#ff9800; }
+  .timer-display.done { color:#4caf50; animation: pulse 1s infinite; }
+  @keyframes pulse { 50%{opacity:.5;} }
+  .timer-controls { display:grid; grid-template-columns: repeat(4,1fr); gap:6px; margin-top:10px; }
+  .timer-controls button { padding:9px 4px; font-size:12px; }
+  .timer-set { display:flex; gap:6px; margin-top:10px; align-items:center; }
+  .timer-set input { width:70px; padding:8px; border-radius:8px; border:1px solid #2a2a38; background:#0d0d12; color:#fff; text-align:center; font-family:inherit; }
+
+  /* Actions row */
+  .action-row { display:flex; gap:10px; margin-top:12px; }
+
+  /* Progress */
+  .progress-info { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .progress-bar { height:8px; background:#1e1e28; border-radius:10px; overflow:hidden; margin-bottom:14px; }
+  .progress-fill { height:100%; background: linear-gradient(90deg,#ff4d6d,#8e2de2); transition: width .4s; }
+
+  /* Modal */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.8); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal-bg.show { display:flex; }
+  .modal { background:#1a1a24; border-radius:20px; padding:24px; max-width:380px; width:100%; text-align:center; border:1px solid #2a2a38; }
+  .modal h3 { margin-bottom:10px; font-size:18px; }
+  .modal p { color:var(--muted); font-size:14px; margin-bottom:20px; line-height:1.6; }
+  .modal .row { display:flex; gap:10px; }
+
+  /* Stats */
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .stat { background:#15151d; border:1px solid #26262f; border-radius:14px; padding:16px; text-align:center; }
+  .stat .v { font-size:26px; font-weight:800; color:var(--accent); }
+  .stat .k { font-size:12px; color:var(--muted); margin-top:4px; }
+
+  /* End screen */
+  .end-screen { text-align:center; padding:30px 0; }
+  .end-screen .emoji { font-size:70px; margin-bottom:16px; }
+  .end-screen h2 { font-size:26px; margin-bottom:10px; }
+  .end-screen p { color:var(--muted); margin-bottom:24px; }
+
+  .empty { text-align:center; color:var(--muted); padding:30px 10px; font-size:14px; }
+  .toast {
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:#2a2a38; color:#fff; padding:12px 22px; border-radius:12px; font-size:14px;
+    transition: transform .3s; z-index:200; box-shadow: 0 6px 20px rgba(0,0,0,.5);
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .back-btn { background:transparent; border:none; color:var(--muted); font-size:15px; cursor:pointer; padding:8px 0; text-align:right; font-family:inherit; display:flex; align-items:center; gap:6px; margin-bottom:12px; }
+
+  .hidden { display:none !important; }
+  .stage-title { text-align:center; font-size:15px; color:var(--muted); margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== MAIN MENU ===== -->
+  <div class="screen active" id="screen-menu">
+    <div class="header">
+      <h1>❤️ Couples Cards</h1>
+      <p>لعبة بطاقات تفاعلية للأزواج</p>
+    </div>
+    <div class="menu">
+      <button class="btn btn-primary" onclick="startGame()">▶️ ابدأ اللعبة</button>
+      <button class="btn btn-secondary" onclick="showScreen('manage')">🃏 إدارة البطاقات</button>
+      <button class="btn btn-secondary" onclick="showScreen('settings')">⚙️ الإعدادات</button>
+      <button class="btn btn-secondary" onclick="showScreen('stats')">📊 الإحصائيات</button>
+    </div>
+    <div style="margin-top:auto; padding-top:20px; text-align:center; color:var(--muted); font-size:12px;">
+      صُنع بحب 💕
+    </div>
+  </div>
+
+  <!-- ===== MANAGE CARDS ===== -->
+  <div class="screen" id="screen-manage">
+    <button class="back-btn" onclick="showScreen('menu')">→ رجوع</button>
+    <h2 style="margin-bottom:14px;">🃏 إدارة البطاقات</h2>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setManagePlayer('man',this)">👨 الرجل</button>
+      <button class="tab" onclick="setManagePlayer('woman',this)">👩 المرأة</button>
+    </div>
+
+    <div class="tabs" id="stageTabs" style="background:transparent; padding:0;">
+      <button class="tab active" data-stage="soft" onclick="setManageStage('soft',this)">🫦 Soft</button>
+      <button class="tab" data-stage="fire" onclick="setManageStage('fire',this)">🔥 Fire</button>
+      <button class="tab" data-stage="hard" onclick="setManageStage('hard',this)">🤤 Hard</button>
+    </div>
+
+    <div class="counters">
+      <div class="counter"><div class="num" id="cntMan">0</div><div class="lbl">بطاقات الرجل</div></div>
+      <div class="counter"><div class="num" id="cntWoman">0</div><div class="lbl">بطاقات المرأة</div></div>
+    </div>
+
+    <div class="field">
+      <label>نص البطاقة الجديدة</label>
+      <textarea id="newCardText" placeholder="اكتب نص التحدي هنا..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="addCard()" style="margin-bottom:16px;">➕ إضافة البطاقة</button>
+
+    <div id="cardsList"></div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="screen" id="screen-settings">
+    <button class="back-btn" onclick="showScreen('menu')">→ رجوع</button>
+    <h2 style="margin-bottom:16px;">⚙️ الإعدادات</h2>
+
+    <div class="field">
+      <label>اسم الرجل</label>
+      <input type="text" id="setMan" placeholder="الرجل">
+    </div>
+    <div class="field">
+      <label>اسم المرأة</label>
+      <input type="text" id="setWoman" placeholder="المرأة">
+    </div>
+    <div class="field">
+      <label>مدة المؤقت الافتراضية (ثانية)</label>
+      <input type="number" id="setTimer" min="10" max="600" value="60">
+    </div>
+    <div class="field">
+      <label>الأصوات</label>
+      <select id="setSound">
+        <option value="1">مفعّلة</option>
+        <option value="0">معطّلة</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()" style="margin-bottom:14px;">💾 حفظ الإعدادات</button>
+    <button class="btn btn-ghost" onclick="resetProgress()" style="margin-bottom:10px;">🔄 حذف تقدم الجلسة (البطاقات تبقى)</button>
+    <button class="btn btn-danger" onclick="confirmDeleteAll()">🗑️ حذف جميع البطاقات</button>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="screen" id="screen-stats">
+    <button class="back-btn" onclick="showScreen('menu')">→ رجوع</button>
+    <h2 style="margin-bottom:16px;">📊 الإحصائيات</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="v" id="stDoneMan">0</div><div class="k">بطاقات نفذها الرجل</div></div>
+      <div class="stat"><div class="v" id="stDoneWoman">0</div><div class="k">بطاقات نفذتها المرأة</div></div>
+      <div class="stat"><div class="v" id="stSkip">0</div><div class="k">بطاقات تم تخطيها</div></div>
+      <div class="stat"><div class="v" id="stRemain">0</div><div class="k">بطاقات متبقية (المرحلة)</div></div>
+      <div class="stat"><div class="v" id="stStage">—</div><div class="k">المرحلة الحالية</div></div>
+      <div class="stat"><div class="v" id="stTime">0م</div><div class="k">إجمالي وقت اللعب</div></div>
+    </div>
+  </div>
+
+  <!-- ===== GAME PLAY ===== -->
+  <div class="screen" id="screen-play">
+    <button class="back-btn" onclick="pauseAndExit()">→ إيقاف مؤقت والخروج</button>
+    <div class="stage-title" id="stageTitle">المرحلة: Soft 🫦</div>
+    <div class="progress-info">
+      <span id="progLeft">الرجل: 0/10</span>
+      <span id="progRight">المرأة: 0/10</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+
+    <div class="card-stage" id="cardStage">
+      <!-- card injected here -->
+    </div>
+
+    <div class="timer-box" id="timerBox">
+      <div class="timer-display" id="timerDisplay">00:60</div>
+      <div class="timer-controls">
+        <button class="btn btn-secondary btn-sm" onclick="timerStart()">▶️</button>
+        <button class="btn btn-secondary btn-sm" onclick="timerPause()">⏸️</button>
+        <button class="btn btn-secondary btn-sm" onclick="timerResume()">⏯️</button>
+        <button class="btn btn-secondary btn-sm" onclick="timerReset()">🔄</button>
+      </div>
+      <div class="timer-set">
+        <label style="font-size:12px; color:var(--muted);">المدة:</label>
+        <input type="number" id="timerSetInput" min="5" max="600" value="60">
+        <button class="btn btn-ghost btn-sm" onclick="timerApply()">تعيين</button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="completeCard()">✅ تم التنفيذ</button>
+      <button class="btn btn-secondary" onclick="confirmSkip()" style="max-width:110px;">⏭️ تخطي</button>
+    </div>
+  </div>
+
+  <!-- ===== STAGE END ===== -->
+  <div class="screen" id="screen-stage-end">
+    <div class="end-screen">
+      <div class="emoji" id="endEmoji">🎉</div>
+      <h2 id="endTitle">أحسنتم!</h2>
+      <p id="endMsg">انتهت هذه المرحلة بنجاح</p>
+      <button class="btn btn-primary" id="endBtn" onclick="nextStage()">المرحلة التالية</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME END ===== -->
+  <div class="screen" id="screen-game-end">
+    <div class="end-screen">
+      <div class="emoji">🏆</div>
+      <h2>انتهت اللعبة!</h2>
+      <p>شكراً لمشاركتكما 💕</p>
+      <div class="stat-grid" style="margin-top:20px;">
+        <div class="stat"><div class="v" id="finalMan">0</div><div class="k">بطاقات الرجل</div></div>
+        <div class="stat"><div class="v" id="finalWoman">0</div><div class="k">بطاقات المرأة</div></div>
+        <div class="stat"><div class="v" id="finalSkip">0</div><div class="k">تخطي</div></div>
+        <div class="stat"><div class="v" id="finalTime">0م</div><div class="k">وقت اللعب</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="backToMenu()" style="margin-top:20px;">العودة للقائمة</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">تأكيد</h3>
+    <p id="modalMsg">هل أنت متأكد؟</p>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-danger" id="modalConfirm">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STORAGE & STATE
+============================================================ */
+const STORAGE_KEY = 'couplesCards_v1';
+const STAGES = ['soft','fire','hard'];
+const STAGE_NAMES = { soft:'Soft 🫦', fire:'Fire 🔥', hard:'Hard 🤤' };
+const STAGE_ICONS = { soft:'🫦', fire:'🔥', hard:'🤤' };
+const CARDS_PER_STAGE = 10;
+
+let state = {
+  cards: {
+    man:   { soft:[], fire:[], hard:[] },
+    woman: { soft:[], fire:[], hard:[] }
+  },
+  settings: { manName:'الرجل', womanName:'المرأة', timerDefault:60, sound:true },
+  progress: null, // { stage, manDeck:[], womanDeck:[], manIdx, womanIdx, currentTurn, doneMan, doneWoman, skipped, startTime }
+  stats: { doneMan:0, doneWoman:0, skipped:0, totalTime:0 }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.cards) state = Object.assign(state, s);
+    }
+  } catch(e){ console.warn('load error', e); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn('save error', e); }
+}
+
+/* ============================================================
+   UI NAVIGATION
+============================================================ */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('screen-'+name);
+  if (el) el.classList.add('active');
+  if (name === 'manage') renderManage();
+  if (name === 'settings') fillSettings();
+  if (name === 'stats') renderStats();
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   TOAST & MODAL
+============================================================ */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+let modalCallback = null;
+function openModal(title,msg,cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  document.getElementById('modalConfirm').onclick = ()=>{ closeModal(); cb && cb(); };
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+
+/* ============================================================
+   MANAGE CARDS
+============================================================ */
+let managePlayer = 'man';
+let manageStage = 'soft';
+
+function setManagePlayer(p, btn) {
+  managePlayer = p;
+  document.querySelectorAll('#screen-manage .tabs')[0].querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderManage();
+}
+function setManageStage(s, btn) {
+  manageStage = s;
+  document.querySelectorAll('#stageTabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderManage();
+}
+
+function renderManage() {
+  // counts
+  const manCount = STAGES.reduce((a,s)=>a+state.cards.man[s].length,0);
+  const womanCount = STAGES.reduce((a,s)=>a+state.cards.woman[s].length,0);
+  document.getElementById('cntMan').textContent = manCount;
+  document.getElementById('cntWoman').textContent = womanCount;
+
+  const list = state.cards[managePlayer][manageStage];
+  const container = document.getElementById('cardsList');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty">لا توجد بطاقات بعد في هذه المجموعة.<br>أضف أول بطاقة من الأعلى ⬆️</div>`;
+    return;
+  }
+  container.innerHTML = list.map(c=>`
+    <div class="card-item">
+      <div class="txt">${escapeHtml(c.text)}
+        <div class="meta">${STAGE_NAMES[manageStage]} • ${managePlayer==='man'?'الرجل':'المرأة'}</div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" onclick="editCard('${c.id}')">✏️</button>
+        <button class="icon-btn del" onclick="deleteCard('${c.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCard() {
+  const ta = document.getElementById('newCardText');
+  const text = ta.value.trim();
+  if (!text) { toast('اكتب نص البطاقة أولاً'); return; }
+  const id = 'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  state.cards[managePlayer][manageStage].push({ id, text });
+  saveState();
+  ta.value = '';
+  renderManage();
+  toast('تمت إضافة البطاقة ✅');
+}
+
+function editCard(id) {
+  const list = state.cards[managePlayer][manageStage];
+  const card = list.find(c=>c.id===id);
+  if (!card) return;
+  const newText = prompt('عدّل نص البطاقة:', card.text);
+  if (newText === null) return;
+  const trimmed = newText.trim();
+  if (!trimmed) { toast('لا يمكن حفظ نص فارغ'); return; }
+  card.text = trimmed;
+  saveState();
+  renderManage();
+  toast('تم التعديل ✅');
+}
+
+function deleteCard(id) {
+  openModal('حذف بطاقة','هل تريد حذف هذه البطاقة نهائياً؟', ()=>{
+    const arr = state.cards[managePlayer][manageStage];
+    state.cards[managePlayer][manageStage] = arr.filter(c=>c.id!==id);
+    saveState();
+    renderManage();
+    toast('تم الحذف');
+  });
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ============================================================
+   SETTINGS
+============================================================ */
+function fillSettings() {
+  document.getElementById('setMan').value = state.settings.manName;
+  document.getElementById('setWoman').value = state.settings.womanName;
+  document.getElementById('setTimer').value = state.settings.timerDefault;
+  document.getElementById('setSound').value = state.settings.sound ? '1' : '0';
+}
+function saveSettings() {
+  state.settings.manName = document.getElementById('setMan').value.trim() || 'الرجل';
+  state.settings.womanName = document.getElementById('setWoman').value.trim() || 'المرأة';
+  state.settings.timerDefault = Math.max(5, parseInt(document.getElementById('setTimer').value)||60);
+  state.settings.sound = document.getElementById('setSound').value === '1';
+  saveState();
+  toast('تم حفظ الإعدادات ✅');
+  showScreen('menu');
+}
+function resetProgress() {
+  openModal('إعادة ضبط التقدم','هل تريد حذف تقدم الجلسة الحالية؟ (البطاقات ستبقى)', ()=>{
+    state.progress = null;
+    state.stats = { doneMan:0, doneWoman:0, skipped:0, totalTime:0 };
+    saveState();
+    toast('تم حذف التقدم');
+  });
+}
+function confirmDeleteAll() {
+  openModal('حذف جميع البطاقات','⚠️ سيتم حذف كل البطاقات نهائياً في جميع المراحل. لا يمكن التراجع!', ()=>{
+    state.cards = { man:{soft:[],fire:[],hard:[]}, woman:{soft:[],fire:[],hard:[]} };
+    state.progress = null;
+    state.stats = { doneMan:0, doneWoman:0, skipped:0, totalTime:0 };
+    saveState();
+    renderManage();
+    toast('تم حذف جميع البطاقات');
+  });
+}
+
+/* ============================================================
+   STATS
+============================================================ */
+function renderStats() {
+  const p = state.progress;
+  document.getElementById('stDoneMan').textContent = state.stats.doneMan;
+  document.getElementById('stDoneWoman').textContent = state.stats.doneWoman;
+  document.getElementById('stSkip').textContent = state.stats.skipped;
+  if (p) {
+    const remaining = (CARDS_PER_STAGE - p.manIdx) + (CARDS_PER_STAGE - p.womanIdx);
+    document.getElementById('stRemain').textContent = Math.max(0,remaining);
+    document.getElementById('stStage').textContent = STAGE_NAMES[p.stage];
+  } else {
+    document.getElementById('stRemain').textContent = '0';
+    document.getElementById('stStage').textContent = '—';
+  }
+  const mins = Math.floor(state.stats.totalTime/60);
+  document.getElementById('stTime').textContent = mins + 'م';
+}
+
+/* ============================================================
+   GAME LOGIC
+============================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function canStartStage(stage) {
+  const m = state.cards.man[stage].length;
+  const w = state.cards.woman[stage].length;
+  return m >= CARDS_PER_STAGE && w >= CARDS_PER_STAGE;
+}
+
+function startGame() {
+  // If progress exists, resume
+  if (state.progress) {
+    resumeGame();
+    return;
+  }
+  // Check soft
+  if (!canStartStage('soft')) {
+    const m = state.cards.man.soft.length;
+    const w = state.cards.woman.soft.length;
+    let msg = 'لا يمكن بدء اللعبة.\n\n';
+    msg += `تحتاج 10 بطاقات على الأقل لكل لاعب في المرحلة Soft.\n`;
+    msg += `الرجل: ${m}/10\nالمرأة: ${w}/10\n\nأضف البطاقات من "إدارة البطاقات".`;
+    alert(msg);
+    showScreen('manage');
+    return;
+  }
+  initStage('soft');
+  showScreen('play');
+  renderCurrentCard();
+}
+
+function initStage(stage) {
+  state.progress = {
+    stage: stage,
+    manDeck: shuffle(state.cards.man[stage]).slice(0, CARDS_PER_STAGE).map(c=>c.id),
+    womanDeck: shuffle(state.cards.woman[stage]).slice(0, CARDS_PER_STAGE).map(c=>c.id),
+    manIdx: 0,
+    womanIdx: 0,
+    currentTurn: 'man', // man turns first
+    startTime: Date.now(),
+    stageStartTime: Date.now(),
+    cardStartTime: Date.now()
+  };
+  saveState();
+}
+
+function resumeGame() {
+  showScreen('play');
+  renderCurrentCard();
+}
+
+function getCurrentCard() {
+  const p = state.progress;
+  if (!p) return null;
+  if (p.currentTurn === 'man') {
+    if (p.manIdx >= CARDS_PER_STAGE) return null;
+    const id = p.manDeck[p.manIdx];
+    return state.cards.man[p.stage].find(c=>c.id===id);
+  } else {
+    if (p.womanIdx >= CARDS_PER_STAGE) return null;
+    const id = p.womanDeck[p.womanIdx];
+    return state.cards.woman[p.stage].find(c=>c.id===id);
+  }
+}
+
+function renderCurrentCard() {
+  const p = state.progress;
+  if (!p) return;
+  const stage = p.stage;
+  document.getElementById('stageTitle').textContent = 'المرحلة: ' + STAGE_NAMES[stage];
+
+  // progress
+  document.getElementById('progLeft').textContent = `${state.settings.manName}: ${p.manIdx}/${CARDS_PER_STAGE}`;
+  document.getElementById('progRight').textContent = `${state.settings.womanName}: ${p.womanIdx}/${CARDS_PER_STAGE}`;
+  const totalDone = p.manIdx + p.womanIdx;
+  document.getElementById('progFill').style.width = (totalDone/(CARDS_PER_STAGE*2)*100) + '%';
+
+  const card = getCurrentCard();
+  const stageEl = document.getElementById('cardStage');
+  if (!card) {
+    // Stage finished
+    finishStage();
+    return;
+  }
+
+  const playerName = p.currentTurn === 'man' ? state.settings.manName : state.settings.womanName;
+  const playerEmoji = p.currentTurn === 'man' ? '👨' : '👩';
+  const cardNum = (p.currentTurn === 'man' ? p.manIdx : p.womanIdx) + 1;
+
+  stageEl.innerHTML = `
+    <div class="play-card ${stage}">
+      <div class="card-top">
+        <span class="card-badge">${STAGE_ICONS[stage]} ${STAGE_NAMES[stage]}</span>
+        <span class="card-badge">${cardNum} / ${CARDS_PER_STAGE}</span>
+      </div>
+      <div class="card-text">${escapeHtml(card.text)}</div>
+      <div class="card-player">${playerEmoji} ${escapeHtml(playerName)}</div>
+    </div>
+  `;
+
+  // reset timer
+  timerReset();
+  document.getElementById('timerSetInput').value = state.settings.timerDefault;
+  setTimerDisplay(state.settings.timerDefault);
+
+  p.cardStartTime = Date.now();
+  saveState();
+}
+
+function completeCard() {
+  const p = state.progress;
+  if (!p) return;
+  stopTimerSound();
+  if (p.currentTurn === 'man') {
+    p.manIdx++;
+    state.stats.doneMan++;
+  } else {
+    p.womanIdx++;
+    state.stats.doneWoman++;
+  }
+  // update total play time
+  state.stats.totalTime += Math.floor((Date.now() - p.cardStartTime)/1000);
+
+  // switch turn (alternating)
+  p.currentTurn = p.currentTurn === 'man' ? 'woman' : 'man';
+
+  // Check if both done
+  if (p.manIdx >= CARDS_PER_STAGE && p.womanIdx >= CARDS_PER_STAGE) {
+    saveState();
+    finishStage();
+    return;
+  }
+  // If one side done, switch to other
+  if (p.currentTurn === 'man' && p.manIdx >= CARDS_PER_STAGE) p.currentTurn = 'woman';
+  if (p.currentTurn === 'woman' && p.womanIdx >= CARDS_PER_STAGE) p.currentTurn = 'man';
+
+  saveState();
+  renderCurrentCard();
+}
+
+function confirmSkip() {
+  openModal('تخطي البطاقة','هل تريد تخطي هذه البطاقة؟ سيتم احتسابها كتخطي.', ()=>{
+    skipCard();
+  });
+}
+function skipCard() {
+  const p = state.progress;
+  if (!p) return;
+  stopTimerSound();
+  state.stats.skipped++;
+  if (p.currentTurn === 'man') p.manIdx++;
+  else p.womanIdx++;
+  p.currentTurn = p.currentTurn === 'man' ? 'woman' : 'man';
+  if (p.manIdx >= CARDS_PER_STAGE && p.womanIdx >= CARDS_PER_STAGE) {
+    saveState();
+    finishStage();
+    return;
+  }
+  if (p.currentTurn === 'man' && p.manIdx >= CARDS_PER_STAGE) p.currentTurn = 'woman';
+  if (p.currentTurn === 'woman' && p.womanIdx >= CARDS_PER_STAGE) p.currentTurn = 'man';
+  saveState();
+  renderCurrentCard();
+}
+
+function finishStage() {
+  stopTimerSound();
+  const p = state.progress;
+  const currentStage = p.stage;
+  // Save progress in state but mark stage end
+  // Show end screen
+  const idx = STAGES.indexOf(currentStage);
+  const nextStageName = idx < 2 ? STAGE_NAMES[STAGES[idx+1]] : null;
+
+  document.getElementById('endEmoji').textContent = idx===2 ? '🏆' : '🎉';
+  document.getElementById('endTitle').textContent = `اكتملت مرحلة ${STAGE_NAMES[currentStage]}!`;
+  document.getElementById('endMsg').textContent = idx===2 ? 'أنهيتما جميع المراحل 💕' : `استعدا للمرحلة التالية: ${nextStageName}`;
+
+  const btn = document.getElementById('endBtn');
+  if (idx < 2) {
+    const next = STAGES[idx+1];
+    if (canStartStage(next)) {
+      btn.textContent = `الانتقال إلى ${STAGE_NAMES[next]} →`;
+      btn.onclick = ()=>{ initStage(next); showScreen('play'); renderCurrentCard(); };
+    } else {
+      btn.textContent = `تحتاج بطاقات في ${STAGE_NAMES[next]} → إدارة البطاقات`;
+      btn.onclick = ()=>{ state.progress = null; saveState(); showScreen('manage'); };
+    }
+  } else {
+    btn.textContent = 'عرض النتائج النهائية 🏆';
+    btn.onclick = ()=>showGameEnd();
+  }
+  showScreen('stage-end');
+}
+
+function nextStage() { /* handled inline */ }
+
+function showGameEnd() {
+  const p = state.progress;
+  document.getElementById('finalMan').textContent = state.stats.doneMan;
+  document.getElementById('finalWoman').textContent = state.stats.doneWoman;
+  document.getElementById('finalSkip').textContent = state.stats.skipped;
+  document.getElementById('finalTime').textContent = Math.floor(state.stats.totalTime/60) + 'م';
+  state.progress = null;
+  saveState();
+  showScreen('game-end');
+}
+
+function backToMenu() {
+  showScreen('menu');
+}
+
+function pauseAndExit() {
+  // save current progress & timer state
+  saveState();
+  showScreen('menu');
+  toast('تم حفظ تقدمك 💾');
+}
+
+/* ============================================================
+   TIMER
+============================================================ */
+let timerInterval = null;
+let timerRemaining = 60;
+let timerRunning = false;
+let timerDone = false;
+
+function setTimerDisplay(sec) {
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${m}:${s}`;
+  el.classList.remove('warn','done');
+  if (timerDone) el.classList.add('done');
+  else if (sec <= 10 && sec > 0) el.classList.add('warn');
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerDone = false;
+  const inp = document.getElementById('timerSetInput');
+  timerRemaining = Math.max(5, parseInt(inp.value) || state.settings.timerDefault);
+  setTimerDisplay(timerRemaining);
+}
+function timerApply() {
+  timerReset();
+  timerStart();
+}
+function timerStart() {
+  if (timerRunning) return;
+  if (timerRemaining <= 0) return;
+  timerRunning = true;
+  timerDone = false;
+  timerInterval = setInterval(()=>{
+    timerRemaining--;
+    setTimerDisplay(timerRemaining);
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerDone = true;
+      setTimerDisplay(0);
+      playTimerSound();
+    }
+  }, 1000);
+}
+function timerPause() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+}
+function timerResume() { timerStart(); }
+
+function playTimerSound() {
+  if (!state.settings.sound) return;
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const play = (freq, start, dur)=>{
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = freq; o.type='sine';
+      g.gain.setValueAtTime(0.0001, ctx.currentTime+start);
+      g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime+start+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+start+dur);
+      o.start(ctx.currentTime+start); o.stop(ctx.currentTime+start+dur+0.05);
+    };
+    play(880, 0, 0.25);
+    play(660, 0.3, 0.25);
+    play(880, 0.6, 0.4);
+  } catch(e){}
+}
+function stopTimerSound(){}
+
+/* ============================================================
+   INIT
+============================================================ */
+loadState();
+// initialize settings defaults
+if (!state.settings) state.settings = { manName:'الرجل', womanName:'المرأة', timerDefault:60, sound:true };
+if (!state.stats) state.stats = { doneMan:0, doneWoman:0, skipped:0, totalTime:0 };
+
+// if progress exists on load, show continue hint
+window.addEventListener('load', ()=>{
+  saveState();
+  // handle timer set input default
+  const inp = document.getElementById('timerSetInput');
+  if (inp) inp.value = state.settings.timerDefault;
+});
+</script>
+</body>
+</html>
